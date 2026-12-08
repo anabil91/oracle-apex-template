@@ -30,6 +30,8 @@ scripts/deploy/deploy.sh test --preview   # what is pending, plus the SQL, chang
 scripts/deploy/deploy.sh test             # asks you to type the environment name, then deploys
 ```
 
+Need the SQL as a file, for a DBA or a change ticket? `scripts/build/release_sql.sh test v1.2.0` writes it to `dist/release_v1.2.0_test.sql`. It is generated from the changesets, so you still never write it by hand.
+
 | Env | Who deploys | When |
 |---|---|---|
 | dev | any developer | after the PR is merged |

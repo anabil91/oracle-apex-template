@@ -8,7 +8,7 @@ conventions here, never there. Keep it in sync with `docs/coding-standards.md`.
 - Oracle Database 19c+/23ai, Oracle APEX 26.1+, SQLcl 26.1+ for export/deploy, Liquibase (via SQLcl `lb`) for change tracking, utPLSQL v3 for tests.
 - One repo per database. Layout: see README.md. Source: `database/schemas/<schema>/<object_type>/<object_name>.<ext>`.
 - APEX apps are APEXlang (`.apx`) in `apex/apps/<alias>/`. See `apex/README.md`.
-- Scripts (Git Bash): `scripts/check_setup.sh`, `scripts/export/export_apex.sh <env>`, `scripts/deploy/deploy.sh <env> [--preview]`.
+- Scripts (Git Bash): `scripts/check_setup.sh`, `scripts/export/export_apex.sh <env>`, `scripts/deploy/deploy.sh <env> [--preview]`, `scripts/build/release_sql.sh <env> [name]` (writes the pending database SQL to `dist/`, changes nothing).
 - Many developers work in parallel: follow `CONTRIBUTING.md` (branch per work item, PR, CODEOWNERS review).
 
 ## Schemas and apps

@@ -15,12 +15,28 @@
     <sqlFile path="../schemas/app_owner/packages/customer_api.pks" relativeToChangelogFile="true"
              endDelimiter="/" splitStatements="true" stripComments="false"/>
   </changeSet>
+  <changeSet id="app_owner.department_api.pks" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/packages/department_api.pks" relativeToChangelogFile="true"
+             endDelimiter="/" splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.employee_api.pks" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/packages/employee_api.pks" relativeToChangelogFile="true"
+             endDelimiter="/" splitStatements="true" stripComments="false"/>
+  </changeSet>
 
   <!-- ===== app_owner : views ===== -->
 
   <!-- ===== app_owner : package bodies ===== -->
   <changeSet id="app_owner.customer_api.pkb" author="repeatable" runOnChange="true">
     <sqlFile path="../schemas/app_owner/packages/customer_api.pkb" relativeToChangelogFile="true"
+             endDelimiter="/" splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.department_api.pkb" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/packages/department_api.pkb" relativeToChangelogFile="true"
+             endDelimiter="/" splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.employee_api.pkb" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/packages/employee_api.pkb" relativeToChangelogFile="true"
              endDelimiter="/" splitStatements="true" stripComments="false"/>
   </changeSet>
 

@@ -146,5 +146,35 @@ breadcrumb breadcrumb (
         }
     )
 
+    entry hr-departments (
+        name: Departments and Employees
+        pageNumber: 600
+        execution {
+            sequence: 20
+        }
+        appearance {
+            parentEntry: @home
+        }
+        link {
+            target: {
+                page: 600
+            }
+        }
+    )
+    entry hr-employee-tree (
+        name: Employee Tree
+        pageNumber: 610
+        execution {
+            sequence: 30
+        }
+        appearance {
+            parentEntry: @home
+        }
+        link {
+            target: {
+                page: 610
+            }
+        }
+    )
 )
 

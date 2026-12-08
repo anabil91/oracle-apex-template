@@ -7,5 +7,9 @@ prompt Installing test packages...
 
 @@app_owner/test_customer_api.pks
 @@app_owner/test_customer_api.pkb
+@@app_owner/test_department_api.pks
+@@app_owner/test_department_api.pkb
+@@app_owner/test_employee_api.pks
+@@app_owner/test_employee_api.pkb
 
 prompt Done.
