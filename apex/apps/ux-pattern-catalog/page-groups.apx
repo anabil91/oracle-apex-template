@@ -2,3 +2,6 @@ pageGroup administration (
     name: Administration
 )
 
+pageGroup hr (
+    name: HR
+)

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Versioned (run-once) changes for release 1.1.0.
+  id = <ticket>-<n>, author = git username. NEVER edit a changeset after it is merged.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="APP-2-1" author="anabil91" labels="1.1.0">
+    <comment>Create DEPARTMENTS table</comment>
+    <sqlFile path="../../../schemas/app_owner/tables/departments.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <rollback>drop table departments purge</rollback>
+  </changeSet>
+
+  <changeSet id="APP-2-2" author="anabil91" labels="1.1.0">
+    <comment>Create EMPLOYEES table</comment>
+    <sqlFile path="../../../schemas/app_owner/tables/employees.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <rollback>drop table employees purge</rollback>
+  </changeSet>
+
+  <changeSet id="APP-2-3" author="anabil91" labels="1.1.0">
+    <comment>Index the EMPLOYEES foreign key columns</comment>
+    <sqlFile path="../../../schemas/app_owner/indexes/employees_department_id_ix.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <sqlFile path="../../../schemas/app_owner/indexes/employees_manager_id_ix.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <rollback>
+      drop index employees_manager_id_ix;
+      drop index employees_department_id_ix;
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>
