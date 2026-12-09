@@ -42,7 +42,6 @@ git push -u origin feature/APP-2-hr-departments-employees
 | SQLcl 26.1 or newer | deploy, Liquibase, APEX import and validation | `sql -V` |
 | `uc-apx` CLI ([United-Codes/uc-apx](https://github.com/United-Codes/uc-apx)) | creates and edits APEX pages as files | `uc-apx version` |
 | Antigravity | the AI agent | opens the repo folder |
-| GitHub CLI `gh` (optional) | open the PR from the terminal | `gh --version` |
 
 The work database needs **APEX 26.1 or newer** (APEXlang import) and **utPLSQL v3** (ask the DBA:
 `select ut.version() from dual;`). Without utPLSQL, part 5 cannot run.
@@ -105,7 +104,10 @@ Key message: the agent works under the same written rules as a developer, and a 
 
 ## 2. Create the app with the agent (6 min)
 
+Start from the prepared branch, which already has the tables, packages and tests:
+
 ```bash
+git checkout feature/APP-2-hr-departments-employees && git pull
 git checkout -b feature/APP-3-hr-portal
 ```
 
@@ -202,27 +204,46 @@ Prompt for Antigravity:
 > Review this branch against main following .agents/workflows/review-changes.md.
 > Group findings by file with [BLOCKING] or [WARNING], cite file:line, and end with a one-line verdict.
 
-Then commit, push and open the pull request:
+Then commit and push:
 
 ```bash
 git add apex/apps/hr-portal
 git commit -m "APP-3: HR Portal app with department and employee pages"
 git push -u origin HEAD
-gh pr create --fill
 ```
+
+Open the pull request in the browser: `git push` prints a link
+(`https://github.com/<owner>/<repo>/pull/new/<branch>`). Ctrl+click it, or open the repo on GitHub
+and click **Compare & pull request**. Fill in the title and description, then **Create pull request**.
+Show the audience the **Files changed** tab.
 
 What to say: the agent's review uses the same rules as the human reviewer. CODEOWNERS requests the
 reviewers, a person approves, and the change is merged with a squash merge.
 
+**Merge now or not?** Steps 7 and 8 normally run on `main`, after the merge. A merge needs an approval
+from someone else, so decide before the demo:
+
+- **A colleague approves live:** merge, then follow steps 7 and 8 as written.
+- **No approval during the demo:** leave the PR open and run steps 7 and 8 on the feature branch.
+  Say "in real life this runs on `main` after the merge", and skip the tag.
+
 ## 7. Generate the release script (3 min)
 
 The release script is generated, not written. It is the exact SQL the test database has not run yet.
-It needs `environments/test.env`, set up the same way as `dev.env` with a saved test connection:
+It needs `environments/test.env`, set up the same way as `dev.env` with a saved test connection.
+
+With only one local database, a second schema (for example `DEMO_TEST`) can stand in for test.
+In that case leave `APEX_APPS=` empty in `test.env`: APEX app ids are unique across the whole database,
+so importing app 200 for "test" would replace your dev app 200. Recreate the schema empty after each
+rehearsal, or step 7 shows nothing pending.
 
 ```bash
-git checkout main && git pull
+git checkout main && git pull             # after the merge; otherwise stay on the feature branch
 scripts/build/release_sql.sh test v1.1.0
 ```
+
+Until the PR is merged, `main` has neither this script nor the 1.1.0 changesets, so on `main` you get
+`release_sql.sh: No such file or directory`.
 
 This writes `dist/release_v1.1.0_test.sql`. Open it and point at:
 
@@ -238,10 +259,10 @@ The APEX apps are not in it: `deploy.sh` imports them from `apex/apps/`.
 Done by a person, not the agent. The script asks you to type the environment name before it changes anything.
 
 ```bash
-git checkout main && git pull
+git checkout main && git pull             # after the merge; otherwise stay on the feature branch
 scripts/deploy/deploy.sh test --preview
 scripts/deploy/deploy.sh test
-git tag v1.1.0 && git push origin v1.1.0
+git tag v1.1.0 && git push origin v1.1.0  # on main only; skip it if the PR is not merged
 ```
 
 Then, from the tag, deploy demo and production:
@@ -282,4 +303,6 @@ scripts/deploy/deploy.sh prod             # architecture team, after approval
 | A unit test fails | Show it. A failing test caught before merge is part of the story. |
 | The agent writes `.apx` by hand instead of using the skills | Run `uc-apx skills sync --agent universal`, reopen the folder and point it at `.agents/skills/getting-started`. |
 | The agent gets stuck on page 10 | Fall back: show pages 600 and 610 from the prepared branch and continue at part 4. |
+| `gh: command not found` | Not needed. Open the pull request from the link `git push` prints (part 6). |
+| `release_sql.sh: No such file or directory` | You are on `main` before the PR is merged. Run it on the feature branch (part 7). |
 | `apex import` asks for a deployment file | `deployments/` is git-ignored, so a fresh clone does not have it for existing apps. Apps created with `uc-apx create app` write their own. |
