@@ -21,7 +21,7 @@ oracle-apex-template/
 ├── database/
 │   ├── schemas/
 │   │   └── app_owner/            # One folder per schema; object-type subfolders
-│   │       ├── tables/           #   DDL reference (deployed via changelog)
+│   │       ├── tables/           #   current DDL, reference only (changesets run frozen copies)
 │   │       ├── sequences/
 │   │       ├── indexes/
 │   │       ├── constraints/

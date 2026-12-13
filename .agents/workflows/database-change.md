@@ -8,7 +8,7 @@ Follow `CONTRIBUTING.md` section 3.
 
 | Change | Do |
 |---|---|
-| Table, column, index, constraint, sequence | Update the DDL in `database/schemas/<schema>/<type>/` and add a changeset in `database/changelog/releases/<version>/` with a `<rollback>`. Changeset id `<ticket>-<n>`. |
+| Table, column, index, constraint, sequence | Update the reference DDL in `database/schemas/<schema>/<type>/` and add a changeset in `database/changelog/releases/<version>/` with a `<rollback>`. New object: copy its DDL to `releases/<version>/<type>/` and point `sqlFile` at that copy. Change: put the `ALTER` inline in `<sql>`. Never point a versioned changeset at a file under `database/schemas/` (its checksum would break). Changeset id `<ticket>-<n>`. |
 | Package, view, function, procedure, trigger | Edit the file in `database/schemas/<schema>/<type>/` and register new objects in `database/changelog/repeatable.xml`. |
 | Reference data | `database/data/reference/` plus a changeset. |
 
