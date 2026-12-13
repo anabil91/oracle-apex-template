@@ -251,8 +251,15 @@ This writes `dist/release_v1.1.0_test.sql`. Open it and point at:
 - the table DDL and the package code, in the order they will run;
 - the `DATABASECHANGELOG` inserts, which make each database remember what it has run, so nothing runs twice.
 
-It changes nothing on test. Hand it to the DBA or attach it to the change ticket.
-The APEX apps are not in it: `deploy.sh` imports them from `apex/apps/`.
+It changes nothing on test. Attach it to the change ticket for review.
+
+Next to it is the folder a DBA can run, `dist/release_v1.1.0_test/`. Open `install.sql` and point at:
+
+- one `@@changes/...` line per source file: the reviewed files from the repo, unchanged;
+- one `@@tracking/...` line after each, which records that change so nothing runs twice.
+
+The APEX apps are not in either: `deploy.sh` imports them from `apex/apps/`.
+See "Releasing through a DBA" in [team-workflow.md](team-workflow.md).
 
 ## 8. Release (5 min)
 
