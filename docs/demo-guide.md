@@ -235,7 +235,14 @@ It needs `environments/test.env`, set up the same way as `dev.env` with a saved 
 With only one local database, a second schema (for example `DEMO_TEST`) can stand in for test.
 In that case leave `APEX_APPS=` empty in `test.env`: APEX app ids are unique across the whole database,
 so importing app 200 for "test" would replace your dev app 200. Recreate the schema empty after each
-rehearsal, or step 7 shows nothing pending.
+rehearsal, or step 7 shows nothing pending. As SYSTEM, the first time and before every rehearsal:
+
+```bash
+sql system@localhost:1521/FREEPDB1 @scripts/dev/reset_test_schema.sql DEMO_TEST
+```
+
+It only accepts names ending in `_TEST`, shows where you are connected, and asks you to type the name again
+before it drops anything. Use the same password each time, so your saved connection keeps working.
 
 ```bash
 git checkout main && git pull             # after the merge; otherwise stay on the feature branch

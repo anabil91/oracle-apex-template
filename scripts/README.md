@@ -8,6 +8,7 @@ Each script reads its connection from environment variables (see `environments/`
 | `lib/` | `sqlcl.sh` ✅ | Shared: reads `environments/<env>.env`, connects (saved connection or prompt), refuses the wrong session user |
 | `export/` | `export_apex.sh <env> [app_id]` ✅ | Export apps as APEXlang into `apex/apps/<alias>/`, staged in `scratch/`, refuses to overwrite uncommitted edits |
 | `check_setup.sh` | ✅ | Check the tools and settings a new clone needs |
+| `dev/` | `reset_test_schema.sql <NAME>_TEST` ✅ | Drop and recreate an empty schema that stands in for an environment on a local database. Run as SYSTEM, by a person, not an agent. Refuses names not ending in `_TEST`, Oracle-maintained users and connected sessions; asks you to type the name again |
 | `build/`  | `release_sql.sh <env> [name]` ✅ | Write what a deploy would run on `<env>`: `dist/release_<name>_<env>.sql` for review, and `dist/release_<name>_<env>/install.sql` plus the source files, which a DBA can run. Changes nothing |
 | `build/`  | `build.sh` | Validate changelogs, minify `static_files`, package `dist/<version>.zip` (database + apex + static files) |
 | `deploy/` | `deploy.sh <env> [--preview]` ✅ | 1. `lb update` 2. `apex import` of each app in `APEX_APPS` (preview: `lb update-sql` + `apex validate`). Planned: recompile check, static files |
