@@ -4,9 +4,11 @@ A script to follow while presenting, with the setup you do before it. The demo t
 Commands are for Git Bash, run from the repo root. Slides that follow the same order: `docs/demo-slides.pptx`.
 
 **What the audience sees:** the AI agent (Antigravity) creates a new APEX app, then adds two HR pages to it.
-The database part (two tables, two packages, 29 unit tests) was prepared earlier on branch
-`feature/APP-2-hr-departments-employees`. The demo then runs the unit tests, a code review,
-generates the release script and releases.
+The database part (two tables, two packages, 29 unit tests) was prepared earlier and is already on
+`main` (pull request #7). The demo then runs the unit tests, a code review, generates the release
+script and releases.
+
+Rehearsing? Run [Reset before each rehearsal](#reset-before-each-rehearsal) first, then start at part 1.
 
 | Part | What happens | Time |
 |---|---|---|
@@ -22,18 +24,9 @@ generates the release script and releases.
 
 ## 0. Move the repo to the work machine (the day before)
 
-### On this machine
+Everything the demo needs is on `main`. Do this once on the machine you present from.
 
-Commit the feature branch and push it, so the work machine can fetch it:
-
-```bash
-git status --short                       # stage only the feature files, not graphify-out/
-git add apex/ database/ tests/ scripts/ docs/ AGENTS.md
-git commit -m "APP-2: departments and employees, pages 600 and 610, demo guide"
-git push -u origin feature/APP-2-hr-departments-employees
-```
-
-### On the work machine: install the tools
+### Install the tools
 
 | Tool | Why | Check |
 |---|---|---|
@@ -46,11 +39,10 @@ git push -u origin feature/APP-2-hr-departments-employees
 The work database needs **APEX 26.1 or newer** (APEXlang import) and **utPLSQL v3** (ask the DBA:
 `select ut.version() from dual;`). Without utPLSQL, part 5 cannot run.
 
-### On the work machine: get the repo and connect
+### Get the repo and connect
 
 ```bash
-git clone <repo-url> oracle-apex-template && cd oracle-apex-template
-git checkout feature/APP-2-hr-departments-employees
+git clone <repo-url> oracle-apex-template && cd oracle-apex-template    # or: git checkout main && git pull
 cp environments/dev.env.example environments/dev.env
 ```
 
@@ -72,7 +64,7 @@ sql /nolog
 #   SQL> exit
 ```
 
-### On the work machine: install the prepared database part and rehearse
+### Install the prepared database part
 
 ```bash
 scripts/check_setup.sh                    # every line should say OK
@@ -86,10 +78,48 @@ sql -name work-dev
 ```
 
 Open the folder in Antigravity and ask it "Which rules do you follow in this repo?". It should answer
-from `AGENTS.md`, which `GEMINI.md` imports. Then do one full dry run of parts 2 to 7 on a scratch
-branch and delete it afterwards, so the live demo has no surprises.
+from `AGENTS.md`, which `GEMINI.md` imports.
+
+Set up the stand-in test schema too (part 7): `DEMO_TEST`, a saved connection and `environments/test.env`.
 
 On the day, keep three windows open: Antigravity, Git Bash in the repo, and the browser on APEX.
+
+## Reset before each rehearsal
+
+Do this before every dry run and once more the evening before the demo. It removes what the last run
+created. The tables, packages, sample data and test packages in dev stay: they are the "prepared earlier" part.
+
+1. **Git:** back to an up-to-date `main`, without the last run's branch and files.
+   ```bash
+   git checkout main && git pull
+   git branch -D feature/APP-3-hr-portal                 # if it exists
+   git push origin --delete feature/APP-3-hr-portal      # if you pushed it; close its pull request first
+   rm -rf apex/apps/hr-portal dist                       # deployments/ is git-ignored, so it would stay behind
+   git status --short                                    # should print nothing
+   ```
+2. **APEX:** App Builder → **HR Portal (200)** → **Delete this Application**.
+3. **`environments/dev.env`:** set `APEX_APPS=` to empty. Part 2 adds it back. `check_setup.sh` reports it as empty until then; that is expected.
+4. **Test schema**, as SYSTEM, typing the same password as your saved test connection:
+   ```bash
+   sql system@localhost:1521/FREEPDB1 @scripts/dev/reset_test_schema.sql DEMO_TEST
+   ```
+5. **Dev data**, only if you changed rows in the browser. As the dev user:
+   ```sql
+   delete from employees;
+   delete from departments;
+   @database/data/test/hr_sample_data.sql
+   commit;
+   ```
+6. **Antigravity:** start a new conversation, so it does not remember the last run.
+
+Check the reset, then start at part 1:
+
+```bash
+ls apex/apps                                  # only ux-pattern-catalog
+scripts/deploy/deploy.sh dev --preview        # "up to date", no app 200
+scripts/build/release_sql.sh test check       # 10 changesets
+rm -rf dist
+```
 
 ## 1. The rules the agent follows (4 min)
 
@@ -104,10 +134,10 @@ Key message: the agent works under the same written rules as a developer, and a 
 
 ## 2. Create the app with the agent (6 min)
 
-Start from the prepared branch, which already has the tables, packages and tests:
+Start from `main`, which already has the tables, packages and tests:
 
 ```bash
-git checkout feature/APP-2-hr-departments-employees && git pull
+git checkout main && git pull
 git checkout -b feature/APP-3-hr-portal
 ```
 
@@ -249,9 +279,6 @@ git checkout main && git pull             # after the merge; otherwise stay on t
 scripts/build/release_sql.sh test v1.1.0
 ```
 
-Until the PR is merged, `main` has neither this script nor the 1.1.0 changesets, so on `main` you get
-`release_sql.sh: No such file or directory`.
-
 This writes `dist/release_v1.1.0_test.sql`. Open it and point at:
 
 - each changeset with its id and author (`APP-2-1`, `APP-2-2`, ...);
@@ -316,7 +343,7 @@ scripts/deploy/deploy.sh prod             # architecture team, after approval
 | `PLS-00201: identifier 'UT' must be declared` | utPLSQL is not installed or not granted to the schema. Ask the DBA. |
 | A unit test fails | Show it. A failing test caught before merge is part of the story. |
 | The agent writes `.apx` by hand instead of using the skills | Run `uc-apx skills sync --agent universal`, reopen the folder and point it at `.agents/skills/getting-started`. |
-| The agent gets stuck on page 10 | Fall back: show pages 600 and 610 from the prepared branch and continue at part 4. |
+| The agent gets stuck on page 10 | Fall back: `git stash -u && git checkout rehearsal/APP-3-hr-portal` (a finished app 200 from a rehearsal) and continue at part 4. Or show pages 600 and 610 of app 100. |
 | `gh: command not found` | Not needed. Open the pull request from the link `git push` prints (part 6). |
-| `release_sql.sh: No such file or directory` | You are on `main` before the PR is merged. Run it on the feature branch (part 7). |
+| `release_sql.sh: No such file or directory` | Your clone is older than pull request #7. Run `git checkout main && git pull`. |
 | `apex import` asks for a deployment file | `deployments/` is git-ignored, so a fresh clone does not have it for existing apps. Apps created with `uc-apx create app` write their own. |

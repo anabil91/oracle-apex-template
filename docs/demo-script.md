@@ -3,8 +3,8 @@
 Read the **Say** lines aloud and run the **Do** steps. About 40 minutes, plus questions.
 Commands, prompts and setup details are in [demo-guide.md](demo-guide.md); the slides are `docs/demo-slides.pptx`.
 
-Before you start: you are on `feature/APP-2-hr-departments-employees`, Antigravity has a **new conversation** open,
-Git Bash is in the repo, and the browser is logged in to APEX.
+Before you start: you ran "Reset before each rehearsal" in the guide, you are on an up-to-date `main`,
+Antigravity has a **new conversation** open, Git Bash is in the repo, and the browser is logged in to APEX.
 
 ---
 
@@ -265,6 +265,13 @@ git push -u origin HEAD
 
 **Say:**
 > This is the pull request. GitHub asks the right reviewers, and someone has to approve before it reaches main.
+>
+> For us, very little changes. We still work on one branch per task, and we still push it.
+> What's new is this page. Before, the branch went to the team lead, who merged it into the release
+> and found any problems at that point. Now every branch gets its own page:
+> the changes, the checklist, the review comments, and the approval, all in one place, before it reaches main.
+> The lead still decides what goes in and when we release. They just see each change clearly first.
+>
 > For today I'll leave it open, and run the release steps from this branch.
 > In real life they run from main, after the merge.
 
@@ -299,7 +306,14 @@ grep -n "^-- Changeset" dist/release_v1.1.0_test.sql
 > That's how each database remembers what it has run, so nothing ever runs twice.
 >
 > This file goes on the change ticket, so everyone can see exactly what will happen.
-> The deployment itself always goes through our deploy script.
+
+**Do:** open `dist/release_v1.1.0_test/install.sql`.
+
+**Say:**
+> And this folder is the same release, ready for a DBA to run. One main script.
+> Each line calls one file: the table, the index, the package, exactly as reviewed in the repo.
+> After each one it records the change, so our deploy script won't run it again.
+> A DBA can run this by hand, or we run the deploy script. Same changes either way.
 
 ---
 
