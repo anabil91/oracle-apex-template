@@ -30,7 +30,33 @@ scripts/deploy/deploy.sh test --preview   # what is pending, plus the SQL, chang
 scripts/deploy/deploy.sh test             # asks you to type the environment name, then deploys
 ```
 
-Need the SQL as a file, for a DBA or a change ticket? `scripts/build/release_sql.sh test v1.2.0` writes it to `dist/release_v1.2.0_test.sql`. It is generated from the changesets, so you still never write it by hand.
+### Releasing through a DBA
+
+Need the release as files, for a DBA or a change ticket? Generate it against the target environment:
+
+```bash
+scripts/build/release_sql.sh test v1.2.0
+```
+
+It changes nothing and writes two things to `dist/`:
+
+| Output | Use it for |
+|---|---|
+| `release_v1.2.0_test.sql` | Review: every pending change in one file. Liquibase drops the `/` after PL/SQL units here, so do not run it. |
+| `release_v1.2.0_test/install.sql` | Running: the main script calls each source file under `changes/` in order, then a file under `tracking/` that records it in `DATABASECHANGELOG`. |
+
+The DBA runs it in SQLcl or SQL*Plus, connected as the schema owner:
+
+```
+SQL> @dist/release_v1.2.0_test/install.sql
+```
+
+- Each change is recorded right after it runs, exactly as `lb update` would, so `deploy.sh` and the next generated release skip it.
+- A PL/SQL unit that does not compile stops the install before it is recorded. Fix the file and generate a new release: only what is still missing is in it.
+- If you fix it by putting back the version that was installed before, Liquibase sees nothing to do, because that version is already recorded. Recompile that file by hand (`@` it), or change it.
+- The release is generated for one environment. Generate it again for the next one.
+
+It is generated from the changesets, so you still never write a release script by hand.
 
 | Env | Who deploys | When |
 |---|---|---|

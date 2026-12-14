@@ -353,7 +353,7 @@ scripts/build/release_sql.sh test after-deploy
 | What stops bad code from getting in? | The blocking rules, validation, unit tests, and a required human approval on every pull request. |
 | Do we stop using Page Designer? | No. You can still build in the Builder, export with export_apex.sh, and commit only your pages. Just don't mix both ways on the same page at the same time. |
 | What if two of us change the same app? | Each page is its own file, so conflicts are rare and small. Short-lived branches keep them that way. |
-| Can the DBA run the release file directly? | Not today. It's for review. The deployment runs through deploy.sh, which runs the same changes. |
+| Can the DBA run the release directly? | Yes. Next to the review file there is a folder with install.sql, which runs the real source files in order and records each change, so deploy.sh skips them later. |
 | Does this only work with Antigravity? | No. The rules are plain files that Claude, Gemini and Antigravity all read. |
 | Is there a pipeline that does this automatically? | Not yet. It's planned. Today we run the same scripts by hand. |
 | What happens if the agent makes a mistake? | The same as when we do: validation, tests or review catch it before it's merged. You saw validation do exactly that. |
