@@ -4,7 +4,7 @@
 ## Type
 - [ ] APEX app change
 - [ ] Database code (packages/views/...)
-- [ ] Database structure (tables/columns/indexes) — changeset added
+- [ ] Database structure (tables/columns/indexes) — changeset added; reference DDL in `database/schemas/` updated; new objects have a frozen copy in `releases/<version>/`
 - [ ] Reference data
 - [ ] CI / tooling
 

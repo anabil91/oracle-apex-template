@@ -410,5 +410,52 @@ list navigation-menu (
         }
     )
 
+    entry hr (
+        label: HR
+        icon {
+            imageIconCssClasses: fa-users
+        }
+        layout {
+            sequence: 260
+        }
+        link {
+            target: {
+                page: 600
+            }
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+    entry hr-departments (
+        label: Departments and Employees
+        layout {
+            sequence: 270
+            parentEntry: @hr
+        }
+        link {
+            target: {
+                page: 600
+            }
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+    entry hr-employee-tree (
+        label: Employee Tree
+        layout {
+            sequence: 280
+            parentEntry: @hr
+        }
+        link {
+            target: {
+                page: 610
+            }
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
 )
 

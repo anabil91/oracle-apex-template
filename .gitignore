@@ -12,7 +12,8 @@ sqlnet.ora
 # Build output
 dist/
 artifact/
-build/
+# root only: scripts/build/ is source
+/build/
 *.zip
 
 # Test & coverage reports

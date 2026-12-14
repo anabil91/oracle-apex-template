@@ -1,0 +1,87 @@
+page 610 (
+    name: HR - Employee Tree
+    alias: HR-EMPLOYEE-TREE
+    title: Employee Tree
+    pageGroup: @hr
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+        authorizationScheme: @administration-rights
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: REGION_POSITION_01
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region employee-tree (
+        name: Reporting Structure
+        type: tree
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select e.employee_id as node_id,
+                       e.manager_id as parent_key,
+                       e.full_name || nvl2(e.job_title, ' - ' || e.job_title, null) as node_label,
+                       e.employee_id as node_value,
+                       case
+                          when exists (select null from employees r where r.manager_id = e.employee_id)
+                          then 'fa fa-users'
+                          else 'fa fa-user'
+                       end as icon_css_class,
+                       d.department_name as tooltip,
+                       e.full_name as sort_order
+                  from employees e
+                  join departments d on d.department_id = e.department_id
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: employee-tree
+        }
+        settings {
+            nodeLabelColumn: NODE_LABEL
+            nodeValueColumn: NODE_VALUE
+            nodeIdColumn: NODE_ID
+            parentKeyColumn: PARENT_KEY
+            orderSiblingsBy: SORT_ORDER
+            tooltip: databaseCol
+            tooltipColumn: TOOLTIP
+            iconCssClassColumn: ICON_CSS_CLASS
+            iconTypeCssClass: a-Icon
+        }
+    )
+
+)
+

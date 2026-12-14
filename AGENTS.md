@@ -8,7 +8,7 @@ conventions here, never there. Keep it in sync with `docs/coding-standards.md`.
 - Oracle Database 19c+/23ai, Oracle APEX 26.1+, SQLcl 26.1+ for export/deploy, Liquibase (via SQLcl `lb`) for change tracking, utPLSQL v3 for tests.
 - One repo per database. Layout: see README.md. Source: `database/schemas/<schema>/<object_type>/<object_name>.<ext>`.
 - APEX apps are APEXlang (`.apx`) in `apex/apps/<alias>/`. See `apex/README.md`.
-- Scripts (Git Bash): `scripts/check_setup.sh`, `scripts/export/export_apex.sh <env>`, `scripts/deploy/deploy.sh <env> [--preview]`.
+- Scripts (Git Bash): `scripts/check_setup.sh`, `scripts/export/export_apex.sh <env>`, `scripts/deploy/deploy.sh <env> [--preview]`, `scripts/build/release_sql.sh <env> [name]` (writes the pending database SQL to `dist/`, changes nothing).
 - Many developers work in parallel: follow `CONTRIBUTING.md` (branch per work item, PR, CODEOWNERS review).
 
 ## Schemas and apps
@@ -30,7 +30,7 @@ Applies to every tool. Before non-trivial work read `.agents/rules/agent-safety.
 ## Review rules: BLOCKING (must be fixed before merge)
 1. **SQL injection**: dynamic SQL (`EXECUTE IMMEDIATE`, `DBMS_SQL`, `OPEN ... FOR <string>`) that concatenates user input. Require bind variables or `DBMS_ASSERT`.
 2. **APEX XSS**: items/report columns with escaping disabled, or `htp.p` of unescaped user data. Require `apex_escape.html`.
-3. **Edited released changeset**: changes to a changeset in `database/changelog/releases/` that already exists on `main`.
+3. **Edited released changeset**: changes to a changeset in `database/changelog/releases/` that already exists on `main`, or to a file it runs (the frozen copies in `releases/<version>/tables/`, `indexes/`, ...). Also a versioned changeset whose `sqlFile` points into `database/schemas/`: those reference files keep changing, so its checksum would break every later deployment.
 4. **Secrets**: passwords, wallets, tokens or connection strings with credentials in any file, a real `environments/*.env`, or any `apex/apps/*/deployments/` file (holds the checksum salt).
 5. **Missing tests**: a new/changed public routine in `database/**/packages/*.pkb` with no matching change in `tests/utplsql/`.
 6. **`WHEN OTHERS` without re-raise or logging**, or `WHEN OTHERS THEN NULL`.

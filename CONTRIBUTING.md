@@ -26,12 +26,13 @@ APEX stores the app in the database, not in files, so we need discipline:
 
 | Change type | Where the source goes | How it's deployed |
 |---|---|---|
-| New/altered table, column, index, constraint, sequence | `database/schemas/<schema>/<type>/` (keep the full current DDL as reference) **and** a changeset in `database/changelog/releases/<version>/` | Versioned, runs once |
+| New/altered table, column, index, constraint, sequence | `database/schemas/<schema>/<type>/` (the current full DDL, reference only) **and** a changeset in `database/changelog/releases/<version>/`: a frozen copy of the DDL for a new object, or the `ALTER` inline for a change | Versioned, runs once |
 | Package, view, function, procedure, trigger, type body | `database/schemas/<schema>/<type>/` | Repeatable, re-runs whenever the file changes (already listed in `repeatable.xml`; add new objects there) |
 | Reference data | `database/data/reference/` + changeset | Versioned, or `runOnChange` for MERGE scripts |
 
 Rules:
 - **Never edit a changeset that has already been merged.** Add a new one instead.
+- A versioned changeset never points at a file under `database/schemas/`. Those files keep changing, and a changed checksum stops every later deployment. See [database/README.md](database/README.md).
 - Changeset id format: `<ticket>-<n>` and author = your Git username.
 - Every DDL changeset must have a `<rollback>` where one is possible.
 

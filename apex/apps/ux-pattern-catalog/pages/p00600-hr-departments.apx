@@ -1,0 +1,506 @@
+page 600 (
+    name: HR - Departments and Employees
+    alias: HR-DEPARTMENTS
+    title: Departments and Employees
+    pageGroup: @hr
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+        authorizationScheme: @administration-rights
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: REGION_POSITION_01
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region departments (
+        name: Departments
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select department_id,
+                       department_name,
+                       location
+                  from departments
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: departments
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+        pagination {
+            type: scroll
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 60020001
+        }
+
+        savedReport 60020001 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @DEPARTMENT_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @DEPARTMENT_NAME
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @LOCATION
+                layout {
+                    sequence: 4
+                }
+            )
+
+            sort (
+                column: @DEPARTMENT_NAME
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column DEPARTMENT_ID (
+            type: hidden
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: DEPARTMENT_ID
+                dataType: number
+                primaryKey: true
+            }
+        )
+
+        column DEPARTMENT_NAME (
+            type: textField
+            heading {
+                heading: Department Name
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                valueRequired: true
+                maxLength: 100
+            }
+            source {
+                databaseColumn: DEPARTMENT_NAME
+                dataType: varchar2
+            }
+        )
+
+        column LOCATION (
+            type: textField
+            heading {
+                heading: Location
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                maxLength: 100
+            }
+            source {
+                databaseColumn: LOCATION
+                dataType: varchar2
+            }
+        )
+    )
+
+    region employees (
+        name: Employees
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select employee_id,
+                       department_id,
+                       full_name,
+                       job_title,
+                       hire_date,
+                       salary,
+                       manager_id
+                  from employees
+                ```
+        }
+        masterDetail {
+            masterRegion: @departments
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: employees
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+        pagination {
+            type: scroll
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 60030001
+        }
+
+        savedReport 60030001 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @EMPLOYEE_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @DEPARTMENT_ID
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @FULL_NAME
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @JOB_TITLE
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @HIRE_DATE
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @SALARY
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @MANAGER_ID
+                layout {
+                    sequence: 8
+                }
+            )
+
+            sort (
+                column: @FULL_NAME
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column EMPLOYEE_ID (
+            type: hidden
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: EMPLOYEE_ID
+                dataType: number
+                primaryKey: true
+            }
+        )
+
+        column DEPARTMENT_ID (
+            type: hidden
+            layout {
+                sequence: 40
+            }
+            masterDetail {
+                masterColumn: @DEPARTMENT_ID
+            }
+            source {
+                databaseColumn: DEPARTMENT_ID
+                dataType: number
+            }
+        )
+
+        column FULL_NAME (
+            type: textField
+            heading {
+                heading: Full Name
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                valueRequired: true
+                maxLength: 200
+            }
+            source {
+                databaseColumn: FULL_NAME
+                dataType: varchar2
+            }
+        )
+
+        column JOB_TITLE (
+            type: textField
+            heading {
+                heading: Job Title
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                maxLength: 100
+            }
+            source {
+                databaseColumn: JOB_TITLE
+                dataType: varchar2
+            }
+        )
+
+        column HIRE_DATE (
+            type: datePicker
+            heading {
+                heading: Hire Date
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: center
+            }
+            appearance {
+                formatMask: YYYY-MM-DD
+            }
+            source {
+                databaseColumn: HIRE_DATE
+                dataType: date
+            }
+        )
+
+        column SALARY (
+            type: numberField
+            heading {
+                heading: Salary
+                alignment: end
+            }
+            settings {
+                numberAlignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: SALARY
+                dataType: number
+            }
+        )
+
+        column MANAGER_ID (
+            type: selectList
+            heading {
+                heading: Manager
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery: select full_name as d, employee_id as r from employees order by 1
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: MANAGER_ID
+                dataType: number
+            }
+        )
+    )
+
+    process save-departments (
+        name: Save Departments
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @departments
+        target {
+            targetType: plsqlCode
+            dmlPlsqlCode:
+                ```plsql
+                department_api.apply_row_change(pi_row_status => :APEX$ROW_STATUS, pio_department_id => :DEPARTMENT_ID, pi_department_name => :DEPARTMENT_NAME, pi_location => :LOCATION);
+                ```
+        }
+        lockRow {
+            preventLostUpdates: false
+            lockRow: false
+        }
+        execution {
+            sequence: 10
+            point: processing
+        }
+        advanced {
+            executionMappingIdentifier: 60010
+        }
+    )
+
+    process save-employees (
+        name: Save Employees
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @employees
+        target {
+            targetType: plsqlCode
+            dmlPlsqlCode:
+                ```plsql
+                employee_api.apply_row_change(pi_row_status => :APEX$ROW_STATUS, pio_employee_id => :EMPLOYEE_ID, pi_full_name => :FULL_NAME, pi_department_id => :DEPARTMENT_ID, pi_job_title => :JOB_TITLE, pi_hire_date => to_date(:HIRE_DATE, 'YYYY-MM-DD'), pi_salary => :SALARY, pi_manager_id => :MANAGER_ID);
+                ```
+        }
+        lockRow {
+            preventLostUpdates: false
+            lockRow: false
+        }
+        execution {
+            sequence: 20
+            point: processing
+        }
+        advanced {
+            executionMappingIdentifier: 60020
+        }
+    )
+
+)

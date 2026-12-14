@@ -2,6 +2,8 @@
 <!--
   Versioned (run-once) changes for release 1.0.0.
   id = <ticket>-<n>, author = git username. NEVER edit a changeset after it is merged.
+  tables/ and indexes/ next to this file are frozen copies of the DDL as released: never edit them,
+  Liquibase checksums their content. The current definitions live in database/schemas/<schema>/.
 -->
 <databaseChangeLog
     xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
@@ -11,13 +13,14 @@
 
   <changeSet id="APP-1-1" author="template" labels="1.0.0">
     <comment>Create CUSTOMERS table</comment>
-    <sqlFile path="../../../schemas/app_owner/tables/customers.sql"
+    <sqlFile path="tables/customers.sql"
              relativeToChangelogFile="true"
              splitStatements="true" stripComments="false"/>
     <rollback>drop table customers purge</rollback>
   </changeSet>
 
-  <!-- Example of a later ALTER (inline, because tables/*.sql holds the full current DDL):
+  <!-- Example of a later ALTER. Inline, because the ALTER is the change. Also update the reference
+       file database/schemas/<schema>/tables/<table>.sql so it shows the new column:
   <changeSet id="APP-42-1" author="jdoe" labels="1.1.0">
     <sql>alter table customers add (phone varchar2(30 char))</sql>
     <rollback>alter table customers drop column phone</rollback>
