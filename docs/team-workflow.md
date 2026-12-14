@@ -12,14 +12,31 @@ For every developer. Read [CONTRIBUTING.md](../CONTRIBUTING.md) for the details 
 your branch ──PR──► main ──► deploy dev ──► deploy test ──► (tag vX.Y.Z) ──► deploy demo ──► deploy prod
 ```
 
+## Coming from "a branch per task, the lead merges it into the release"
+
+Most of that stays. You still create one branch per task, commit, and push. What changes is the step between pushing and releasing:
+
+| Before | Now |
+|---|---|
+| Push the branch and tell the lead | Push the branch and open a **pull request** for it |
+| The lead merges branches into a release branch | A reviewer reads the change on the pull request page, comments or approves, then it is merged into `main` |
+| Problems show up when branches meet in the release | Each change is reviewed, tested and validated on its own, before it reaches `main` |
+| The release branch is the release | `main` is always releasable. A release is a tag on `main` (`v1.2.0`), and `deploy.sh` brings each server up to date |
+| Someone assembles the release script | It is generated: `scripts/build/release_sql.sh <env> <version>` |
+
+A **pull request** is a page on GitHub for one branch. It shows the description (from `.github/pull_request_template.md`), every changed line under **Files changed**, the review comments, and the approval. Nobody pushes to `main` directly, the lead included. Everything arrives through a pull request.
+
+The lead still decides what goes in and when to release. They review or assign the pull requests, tag the releases and deploy test, demo and prod.
+
 ## Daily flow
 
 1. `git checkout main && git pull`, then `git checkout -b feature/<ticket>-short-name`.
-2. Do the work. For the database, edit the object file under `database/schemas/` and add a changeset with a rollback. For APEX, lock your pages and export (`.agents/workflows/apex-export-and-edit.md`).
+2. Do the work. For the database, follow [database/README.md](../database/README.md): packages and views are edited in place; a table change updates the reference file under `database/schemas/` and adds a changeset with a rollback. For APEX, lock your pages and export (`.agents/workflows/apex-export-and-edit.md`).
 3. Add or update utPLSQL tests for any changed package routine.
-4. Commit only files related to your ticket. Push the branch and open a PR using the template checklist.
-5. A reviewer approves. Merge with **squash merge**. Delete the branch.
-6. Deploy (below).
+4. Commit only files related to your ticket, then push: `git push -u origin HEAD`.
+5. Open the pull request: Ctrl+click the link `git push` prints (or click **Compare & pull request** on GitHub), fill in the template, **Create pull request**.
+6. A reviewer approves. Merge with **squash merge**. Delete the branch.
+7. Deploy (below).
 
 ## Deploying without CI
 
