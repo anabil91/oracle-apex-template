@@ -16,6 +16,7 @@ Apply to every AI tool working in this repo. `environments/README.md` defines th
 - Use `SET DEFINE OFF` when running source code that contains `&`.
 - Never run `scripts/deploy/deploy.sh` against `test`, `demo` or `prod`. `--preview` on `dev` is fine.
 - Do not use a `SYS`/`SYSDBA` connection for project work.
+- Never run `scripts/dev/reset_test_schema.sql`. It needs a DBA connection and drops a user; a person runs it.
 
 ## Repository
 - Change the database only through source files in `database/` plus a Liquibase changeset, never by hand in a shared DB without a matching file.
