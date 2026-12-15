@@ -16,6 +16,7 @@ Rehearsing? Run [Reset before each rehearsal](#reset-before-each-rehearsal) firs
 | [1. The rules the agent follows](#1-the-rules-the-agent-follows-4-min) | Show `AGENTS.md` and `.agents/` | 4 min |
 | [2. Create the app with the agent](#2-create-the-app-with-the-agent-6-min) | New app "HR Portal" from files | 6 min |
 | [3. Update the app with the agent](#3-update-the-app-with-the-agent-8-min) | Add the master-detail and tree pages | 8 min |
+| [3b. Add a rule and its tests](#3b-add-a-business-rule-and-its-tests-optional-5-min) (optional) | The agent changes a package and writes the utPLSQL tests | 5 min |
 | [4. Validate, preview, deploy to dev](#4-validate-preview-deploy-to-dev-5-min) | Check it, then install it on dev | 5 min |
 | [5. Unit tests](#5-unit-tests-4-min) | Run the utPLSQL suites | 4 min |
 | [6. Code review and pull request](#6-code-review-and-pull-request-5-min) | Agent review, then the PR | 5 min |
@@ -96,6 +97,13 @@ created. The tables, packages, sample data and test packages in dev stay: they a
    git push origin --delete feature/APP-3-hr-portal      # if you pushed it; close its pull request first
    rm -rf apex/apps/hr-portal dist                       # deployments/ is git-ignored, so it would stay behind
    git status --short                                    # should print nothing
+   ```
+   If you ran part 3b, dev still has the changed `employee_api` and test package. Put `main`'s versions back:
+   ```bash
+   scripts/deploy/deploy.sh dev          # sees employee_api changed back and re-runs it
+   sql -name work-dev
+   #   SQL> @tests/utplsql/install_tests.sql
+   #   SQL> exit
    ```
 2. **APEX:** App Builder → **HR Portal (200)** → **Delete this Application**.
 3. **`environments/dev.env`:** set `APEX_APPS=` to empty. Part 2 adds it back. `check_setup.sh` reports it as empty until then; that is expected.
@@ -188,6 +196,32 @@ git status --short
 git diff --stat
 ```
 
+## 3b. Add a business rule and its tests (optional, 5 min)
+
+The agent changes a package and writes its unit tests, following the same written instructions a developer
+follows. Rehearse it at least once: it is the step where the agent's output varies most.
+
+First show the instructions it will follow: `.agents/workflows/write-and-run-unit-tests.md` (where the test
+package goes, the annotations, what to cover, no reliance on existing rows) and blocking rule 5 in `AGENTS.md`.
+
+Prompt for Antigravity:
+
+> Add a rule to employee_api: the hire date cannot be in the future. Declare a new named exception
+> `e_invalid_hire_date` (-20024) in the spec and raise it in create_employee and update_employee.
+> Add the utPLSQL tests for it in test_employee_api. Follow .agents/workflows/database-change.md and
+> .agents/workflows/write-and-run-unit-tests.md. Do not install or run anything; I will do that in part 5.
+
+What to point at:
+
+- It changes the package files in place under `database/schemas/app_owner/packages/`. They are
+  repeatable, so no new changeset is needed: Liquibase re-runs a package whenever its file changes.
+- The new tests follow the existing style: a `--%test(...)` line in plain English, `--%throws(...)`
+  for the exception, data created inside the test.
+- `git diff --stat` now shows the package and test files next to the pages.
+
+Effect on the next parts: the preview in part 4 lists `employee_api.pks` and `employee_api.pkb` as pending,
+part 5 reports more than 38 tests, and the review in part 6 has PL/SQL to check, including rule 5.
+
 ## 4. Validate, preview, deploy to dev (5 min)
 
 ```bash
@@ -200,6 +234,8 @@ What to say:
 
 1. **Validate** checks the files against Oracle's own APEXlang schema, without a database.
 2. **Preview** lists the changesets dev has not run and validates every app. It changes nothing.
+   Without part 3b it says "up to date": the tables and packages went in earlier. With 3b it lists
+   `employee_api.pks` and `employee_api.pkb`.
 3. **Deploy** runs the database changes first, then imports the apps, because pages depend on tables and packages.
 
 In the browser, open app 200 and log in:
@@ -207,7 +243,7 @@ In the browser, open app 200 and log in:
 1. **Departments and Employees**: select a department and its employees appear below.
 2. Add an employee, pick a manager, save.
 3. Break a rule: enter a negative salary, or delete a department that still has employees.
-   The error message comes from the package, not from the page.
+   The error message comes from the package, not from the page. With part 3b, also try a hire date next year.
 4. **Employee Tree**: the new employee appears under their manager.
 
 ## 5. Unit tests (4 min)
@@ -219,6 +255,10 @@ sql -name work-dev
 ```
 
 Expected end of the report: `38 tests, 0 failed, 0 errored`. 29 of them cover the two new packages.
+With part 3b there are more, and the new ones appear under `employee_api` in the report.
+If one of the new tests fails, show it, then ask the agent to fix the cause. A failed run closes the SQLcl
+session: run `scripts/deploy/deploy.sh dev` if the fix changed the package, reconnect, and run
+`install_tests.sql` and `run_tests.sql` again.
 
 What to point at:
 
