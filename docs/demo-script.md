@@ -150,6 +150,36 @@ git checkout rehearsal/APP-3-hr-portal
 
 ---
 
+## Step 3b, optional: a new rule and its tests (5 min)
+
+Skip this step if you are short of time. The rest of the script works either way.
+
+**Do:** open `.agents/workflows/write-and-run-unit-tests.md`.
+
+**Say:**
+> I don't tell the agent how to write tests. It follows this file: where the test package goes,
+> what every test must cover, and that tests create their own data. It's the same file you'd follow.
+> And our rule book says a package change without a test doesn't get merged.
+
+**Do:** paste into Antigravity:
+
+> Add a rule to employee_api: the hire date cannot be in the future. Declare a new named exception
+> `e_invalid_hire_date` (-20024) in the spec and raise it in create_employee and update_employee.
+> Add the utPLSQL tests for it in test_employee_api. Follow .agents/workflows/database-change.md and
+> .agents/workflows/write-and-run-unit-tests.md. Do not install or run anything; I will do that in part 5.
+
+**Say, while it works:**
+> A new business rule: no hire dates in the future. It goes in the package, where every rule lives,
+> and the tests come with it, in the same change.
+
+**Do:** when it finishes, open `tests/utplsql/app_owner/test_employee_api.pks` and find the new tests.
+
+**Say:**
+> Here are the new tests, in the same style as the others: plain-English names,
+> and the exception each one expects. We'll run them in a few minutes.
+
+---
+
 ## Step 4: validate, preview, deploy (slides 7 and 8, 5 min)
 
 **Do:**
@@ -171,6 +201,11 @@ scripts/deploy/deploy.sh dev --preview
 > Preview shows what a deployment would do, and changes nothing.
 > The database says "up to date", because the tables and packages went in yesterday. This change is only APEX.
 > At the end it validates app 200 once more.
+
+**If you did step 3b, say instead:**
+> Preview shows what a deployment would do, and changes nothing.
+> It found two changes: the employee_api package, spec and body, because the agent changed those files.
+> Nobody wrote a script for that. The package file changed, so it gets deployed.
 
 **Do:**
 
@@ -203,6 +238,11 @@ scripts/deploy/deploy.sh dev
 **Say:**
 > Blocked again, by the package.
 
+**If you did step 3b, do:** give an employee a hire date next year and save.
+
+**Say:**
+> And the rule the agent added ten minutes ago is already protecting us.
+
 **Do:** open **Employee Tree**.
 
 **Say:**
@@ -230,6 +270,27 @@ sql -name local-26ai-demo
 
 **Say:**
 > 38 tests, none failed. 29 of them cover the two new packages.
+
+**If you did step 3b, say instead:**
+> All passing, and there are more than 38 now: these new ones under employee_api are the tests
+> the agent wrote for the hire-date rule.
+
+**If one of the new tests fails, say:**
+> One failed. That's exactly what tests are for: it was caught here, not in production.
+
+**Do (only if a test failed):** ask Antigravity to fix the cause. A failed run closes the SQLcl session, so:
+
+```bash
+scripts/deploy/deploy.sh dev          # only if the fix changed the package
+sql -name local-26ai-demo
+```
+
+```sql
+@tests/utplsql/install_tests.sql
+@tests/utplsql/run_tests.sql
+```
+
+**Say, either way:**
 > Each test creates its own data and rolls it back, so nothing is left behind.
 > And if a test fails, the script exits with an error, so a pipeline can stop on it.
 > Our rule book says a package change without a test change doesn't get merged.
