@@ -12,6 +12,17 @@ is
    end assert_valid_salary;
 
 
+   procedure assert_valid_hire_date(
+      pi_hire_date in employees.hire_date%type
+   )
+   is
+   begin
+      if pi_hire_date is not null and trunc(pi_hire_date) > trunc(sysdate) then
+         raise_application_error(-20024, 'Hire date cannot be in the future.');
+      end if;
+   end assert_valid_hire_date;
+
+
    -- A manager must not be the employee or anyone who reports to the employee.
    procedure assert_valid_manager(
       pi_employee_id in employees.employee_id%type,
@@ -56,6 +67,7 @@ is
       l_employee_id employees.employee_id%type;
    begin
       assert_valid_salary(pi_salary);
+      assert_valid_hire_date(pi_hire_date);
 
       insert into employees (full_name, department_id, job_title, hire_date, salary, manager_id)
       values (
@@ -84,6 +96,7 @@ is
    is
    begin
       assert_valid_salary(pi_salary);
+      assert_valid_hire_date(pi_hire_date);
       assert_valid_manager(pi_employee_id, pi_manager_id);
 
       update employees

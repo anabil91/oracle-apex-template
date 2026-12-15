@@ -48,6 +48,34 @@ is
    end create_defaults_hire_date;
 
 
+   procedure create_accepts_today
+   is
+      l_id        employees.employee_id%type;
+      l_hire_date employees.hire_date%type;
+   begin
+      l_id := employee_api.create_employee(
+         pi_full_name     => 'Jane Doe',
+         pi_department_id => g_department_id,
+         pi_hire_date     => trunc(sysdate)
+      );
+
+      select hire_date into l_hire_date from employees where employee_id = l_id;
+      ut.expect(l_hire_date).to_equal(trunc(sysdate));
+   end create_accepts_today;
+
+
+   procedure create_future_hire_date
+   is
+      l_id employees.employee_id%type;
+   begin
+      l_id := employee_api.create_employee(
+         pi_full_name     => 'Jane Doe',
+         pi_department_id => g_department_id,
+         pi_hire_date     => trunc(sysdate) + 1
+      );
+   end create_future_hire_date;
+
+
    procedure create_zero_salary
    is
       l_id     employees.employee_id%type;
@@ -103,6 +131,46 @@ is
       ut.expect(l_row.salary).to_equal(2000);
       ut.expect(l_row.manager_id).to_equal(l_manager_id);
    end update_changes_values;
+
+
+   procedure update_accepts_today
+   is
+      l_id        employees.employee_id%type;
+      l_hire_date employees.hire_date%type;
+   begin
+      l_id := employee_api.create_employee('Jane Doe', g_department_id);
+
+      employee_api.update_employee(
+         pi_employee_id   => l_id,
+         pi_full_name     => 'Jane Doe',
+         pi_department_id => g_department_id,
+         pi_job_title     => null,
+         pi_hire_date     => trunc(sysdate),
+         pi_salary        => null,
+         pi_manager_id    => null
+      );
+
+      select hire_date into l_hire_date from employees where employee_id = l_id;
+      ut.expect(l_hire_date).to_equal(trunc(sysdate));
+   end update_accepts_today;
+
+
+   procedure update_future_hire_date
+   is
+      l_id employees.employee_id%type;
+   begin
+      l_id := employee_api.create_employee('Jane Doe', g_department_id);
+
+      employee_api.update_employee(
+         pi_employee_id   => l_id,
+         pi_full_name     => 'Jane Doe',
+         pi_department_id => g_department_id,
+         pi_job_title     => null,
+         pi_hire_date     => trunc(sysdate) + 1,
+         pi_salary        => null,
+         pi_manager_id    => null
+      );
+   end update_future_hire_date;
 
 
    procedure update_negative_salary

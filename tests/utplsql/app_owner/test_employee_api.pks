@@ -14,6 +14,13 @@ is
       --%test(defaults the hire date to today)
       procedure create_defaults_hire_date;
 
+      --%test(accepts today's hire date)
+      procedure create_accepts_today;
+
+      --%test(raises e_invalid_hire_date for a future hire date)
+      --%throws(employee_api.e_invalid_hire_date)
+      procedure create_future_hire_date;
+
       --%test(accepts a zero salary)
       procedure create_zero_salary;
 
@@ -31,6 +38,13 @@ is
 
       --%test(changes the employee and assigns a manager)
       procedure update_changes_values;
+
+      --%test(accepts today's hire date)
+      procedure update_accepts_today;
+
+      --%test(raises e_invalid_hire_date for a future hire date)
+      --%throws(employee_api.e_invalid_hire_date)
+      procedure update_future_hire_date;
 
       --%test(raises e_invalid_salary for a negative salary)
       --%throws(employee_api.e_invalid_salary)
