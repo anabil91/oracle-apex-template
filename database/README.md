@@ -92,8 +92,9 @@ Its changeset, in `releases/1.2.0/changelog.xml`:
 </changeSet>
 ```
 
-Wrap PL/SQL in a rollback in `<sql splitStatements="false">`. Without it, Liquibase splits the text at
-every `;`, and the rollback fails.
+Wrap PL/SQL in a rollback in `<sql splitStatements="false">`. Without it, Liquibase treats the last `;` as
+the end of a statement and cuts it off, so Oracle receives `begin ... end` and the rollback fails with
+`ORA-06550`.
 
 A later change, `releases/1.3.0/jobs/APP-61_purge_audit_job_hourly.sql`, with its own changeset pointing at it:
 
