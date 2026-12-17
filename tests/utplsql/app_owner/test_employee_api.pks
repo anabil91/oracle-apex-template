@@ -21,6 +21,13 @@ is
       --%throws(employee_api.e_invalid_salary)
       procedure create_negative_salary;
 
+      --%test(raises e_invalid_hire_date for a future hire date)
+      --%throws(employee_api.e_invalid_hire_date)
+      procedure create_future_hire_date;
+
+      --%test(accepts a hire date of today)
+      procedure create_today_hire_date;
+
       --%test(raises ORA-02291 for an unknown department)
       --%throws(-2291)
       procedure create_unknown_department;
@@ -35,6 +42,13 @@ is
       --%test(raises e_invalid_salary for a negative salary)
       --%throws(employee_api.e_invalid_salary)
       procedure update_negative_salary;
+
+      --%test(raises e_invalid_hire_date for a future hire date)
+      --%throws(employee_api.e_invalid_hire_date)
+      procedure update_future_hire_date;
+
+      --%test(accepts a hire date of today)
+      procedure update_today_hire_date;
 
       --%test(raises e_invalid_manager when the employee is their own manager)
       --%throws(employee_api.e_invalid_manager)

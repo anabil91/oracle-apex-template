@@ -18,6 +18,9 @@ is
    e_invalid_row_status exception;
    pragma exception_init(e_invalid_row_status, -20023);
 
+   e_invalid_hire_date exception;
+   pragma exception_init(e_invalid_hire_date, -20024);
+
    function create_employee(
       pi_full_name     in employees.full_name%type,
       pi_department_id in employees.department_id%type,
