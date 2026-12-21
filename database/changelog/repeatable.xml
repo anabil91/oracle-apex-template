@@ -23,8 +23,44 @@
     <sqlFile path="../schemas/app_owner/packages/employee_api.pks" relativeToChangelogFile="true"
              endDelimiter="/" splitStatements="true" stripComments="false"/>
   </changeSet>
+  <changeSet id="app_owner.appointment_api.pks" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/packages/appointment_api.pks" relativeToChangelogFile="true"
+             endDelimiter="/" splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.clinic_search.pks" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/packages/clinic_search.pks" relativeToChangelogFile="true"
+             endDelimiter="/" splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.ai_sql_guard.pks" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/packages/ai_sql_guard.pks" relativeToChangelogFile="true"
+             endDelimiter="/" splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.clinic_assistant.pks" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/packages/clinic_assistant.pks" relativeToChangelogFile="true"
+             endDelimiter="/" splitStatements="true" stripComments="false"/>
+  </changeSet>
 
   <!-- ===== app_owner : views ===== -->
+  <changeSet id="app_owner.ai_patients_v.sql" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/views/ai_patients_v.sql" relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.ai_doctors_v.sql" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/views/ai_doctors_v.sql" relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.ai_procedures_v.sql" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/views/ai_procedures_v.sql" relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.ai_appointments_v.sql" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/views/ai_appointments_v.sql" relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.ai_visits_v.sql" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/views/ai_visits_v.sql" relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+  </changeSet>
 
   <!-- ===== app_owner : package bodies ===== -->
   <changeSet id="app_owner.customer_api.pkb" author="repeatable" runOnChange="true">
@@ -37,6 +73,22 @@
   </changeSet>
   <changeSet id="app_owner.employee_api.pkb" author="repeatable" runOnChange="true">
     <sqlFile path="../schemas/app_owner/packages/employee_api.pkb" relativeToChangelogFile="true"
+             endDelimiter="/" splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.appointment_api.pkb" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/packages/appointment_api.pkb" relativeToChangelogFile="true"
+             endDelimiter="/" splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.clinic_search.pkb" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/packages/clinic_search.pkb" relativeToChangelogFile="true"
+             endDelimiter="/" splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.ai_sql_guard.pkb" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/packages/ai_sql_guard.pkb" relativeToChangelogFile="true"
+             endDelimiter="/" splitStatements="true" stripComments="false"/>
+  </changeSet>
+  <changeSet id="app_owner.clinic_assistant.pkb" author="repeatable" runOnChange="true">
+    <sqlFile path="../schemas/app_owner/packages/clinic_assistant.pkb" relativeToChangelogFile="true"
              endDelimiter="/" splitStatements="true" stripComments="false"/>
   </changeSet>
 

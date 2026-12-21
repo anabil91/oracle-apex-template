@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Versioned (run-once) changes for release 1.2.0.
+  id = <ticket>-<n>, author = git username. NEVER edit a changeset after it is merged.
+  tables/ and indexes/ next to this file are frozen copies of the DDL as released: never edit them,
+  Liquibase checksums their content. The current definitions live in database/schemas/<schema>/.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="APP-4-1" author="anabil91" labels="1.2.0">
+    <comment>Create PATIENTS table</comment>
+    <sqlFile path="tables/patients.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <rollback>drop table patients purge</rollback>
+  </changeSet>
+
+  <changeSet id="APP-4-2" author="anabil91" labels="1.2.0">
+    <comment>Create DOCTORS table</comment>
+    <sqlFile path="tables/doctors.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <rollback>drop table doctors purge</rollback>
+  </changeSet>
+
+  <changeSet id="APP-4-3" author="anabil91" labels="1.2.0">
+    <comment>Create PROCEDURES table</comment>
+    <sqlFile path="tables/procedures.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <rollback>drop table procedures purge</rollback>
+  </changeSet>
+
+  <changeSet id="APP-4-4" author="anabil91" labels="1.2.0">
+    <comment>Create APPOINTMENTS table</comment>
+    <sqlFile path="tables/appointments.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <rollback>drop table appointments purge</rollback>
+  </changeSet>
+
+  <changeSet id="APP-4-5" author="anabil91" labels="1.2.0">
+    <comment>Create VISITS table (VECTOR column, needs 26ai)</comment>
+    <sqlFile path="tables/visits.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <rollback>drop table visits purge</rollback>
+  </changeSet>
+
+  <changeSet id="APP-4-6" author="anabil91" labels="1.2.0">
+    <comment>Create CARE_GUIDES table (VECTOR column, needs 26ai)</comment>
+    <sqlFile path="tables/care_guides.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <rollback>drop table care_guides purge</rollback>
+  </changeSet>
+
+  <changeSet id="APP-4-7" author="anabil91" labels="1.2.0">
+    <comment>Create AI_PENDING_ACTIONS table</comment>
+    <sqlFile path="tables/ai_pending_actions.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <rollback>drop table ai_pending_actions purge</rollback>
+  </changeSet>
+
+  <changeSet id="APP-4-8" author="anabil91" labels="1.2.0">
+    <comment>Create AI_REQUEST_LOG table</comment>
+    <sqlFile path="tables/ai_request_log.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <rollback>drop table ai_request_log purge</rollback>
+  </changeSet>
+
+  <changeSet id="APP-4-9" author="anabil91" labels="1.2.0">
+    <comment>Index the clinic foreign keys and the appointment start time</comment>
+    <sqlFile path="indexes/appointments_patient_id_ix.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <sqlFile path="indexes/appointments_doctor_id_ix.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <sqlFile path="indexes/appointments_procedure_id_ix.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <sqlFile path="indexes/appointments_starts_at_ix.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <sqlFile path="indexes/visits_patient_id_ix.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <sqlFile path="indexes/visits_doctor_id_ix.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <sqlFile path="indexes/ai_pending_actions_patient_id_ix.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <sqlFile path="indexes/ai_pending_actions_doctor_id_ix.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <sqlFile path="indexes/ai_pending_actions_procedure_id_ix.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <sqlFile path="indexes/ai_pending_actions_appointment_id_ix.sql"
+             relativeToChangelogFile="true"
+             splitStatements="true" stripComments="false"/>
+    <rollback>
+      drop index ai_pending_actions_appointment_id_ix;
+      drop index ai_pending_actions_procedure_id_ix;
+      drop index ai_pending_actions_doctor_id_ix;
+      drop index ai_pending_actions_patient_id_ix;
+      drop index visits_doctor_id_ix;
+      drop index visits_patient_id_ix;
+      drop index appointments_starts_at_ix;
+      drop index appointments_procedure_id_ix;
+      drop index appointments_doctor_id_ix;
+      drop index appointments_patient_id_ix;
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

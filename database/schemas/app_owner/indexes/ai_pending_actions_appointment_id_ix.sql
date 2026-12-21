@@ -1,0 +1,1 @@
+create index ai_pending_actions_appointment_id_ix on ai_pending_actions (appointment_id);

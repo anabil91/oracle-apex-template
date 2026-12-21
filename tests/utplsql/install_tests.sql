@@ -11,5 +11,13 @@ prompt Installing test packages...
 @@app_owner/test_department_api.pkb
 @@app_owner/test_employee_api.pks
 @@app_owner/test_employee_api.pkb
+@@app_owner/test_appointment_api.pks
+@@app_owner/test_appointment_api.pkb
+@@app_owner/test_clinic_search.pks
+@@app_owner/test_clinic_search.pkb
+@@app_owner/test_ai_sql_guard.pks
+@@app_owner/test_ai_sql_guard.pkb
+@@app_owner/test_clinic_assistant.pks
+@@app_owner/test_clinic_assistant.pkb
 
 prompt Done.

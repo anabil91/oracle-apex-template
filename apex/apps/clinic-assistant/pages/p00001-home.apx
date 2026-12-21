@@ -1,0 +1,325 @@
+page 1 (
+    name: Clinic - Home
+    alias: HOME
+    title: Home
+    pageGroup: @clinic
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: REGION_POSITION_01
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region metric-cards (
+        name: Metric Cards
+        type: themeTemplateComponent/metricCard
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'fa-calendar'                                                   icon,
+                       'Appointments today'                                            label,
+                       count(case when trunc(starts_at) = trunc(sysdate) then 1 end)   metric_value,
+                       'Upcoming'                                                      badge,
+                       count(case when status = 'BOOKED' then 1 end) || ' upcoming'    badge_value,
+                       'info'                                                          badge_state,
+                       'fa-calendar'                                                   badge_icon,
+                       1                                                               display_order
+                  from ai_appointments_v
+                union all
+                select 'fa-users', 'Patients', count(*), 'Total', 'registered', 'info', 'fa-users', 2
+                  from ai_patients_v
+                union all
+                select 'fa-money', 'Revenue, last 30 days (EGP)',
+                       sum(price), 'Visits', count(*) || ' completed', 'success', 'fa-check', 3
+                  from ai_appointments_v
+                 where status = 'COMPLETED'
+                   and starts_at >= trunc(sysdate) - 30
+                union all
+                select 'fa-user-x', 'No-shows, last 30 days',
+                       count(case when status = 'NO_SHOW' then 1 end), 'Rate',
+                       round(100 * count(case when status = 'NO_SHOW' then 1 end) / nullif(count(*), 0)) || '% of past',
+                       'warning', 'fa-warning', 4
+                  from ai_appointments_v
+                 where starts_at >= trunc(sysdate) - 30
+                   and starts_at < sysdate
+                ```
+        }
+        orderBy {
+            type: staticValue
+            orderByClause: DISPLAY_ORDER
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+            cssClasses: app-MetricCards
+        }
+        accessibility {
+            landmarkType: region
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            metric: &METRIC_VALUE.
+            metricCssClasses: u-text-subheading-md
+            meta: &LABEL.
+            layout: 4Columns
+        }
+        plugin-avatar {
+            displayAvatar: true
+            icon: &ICON.
+            style: subtle
+            position: inline
+        }
+        plugin-badge {
+            displayBadge: true
+            label: Trend
+            value: BADGE_VALUE
+            state: BADGE_STATE
+            icon: &BADGE_ICON.
+            style: subtle
+            size: medium
+        }
+
+        column BADGE (
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: BADGE
+                dataType: varchar2
+            }
+        )
+
+        column BADGE_ICON (
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: BADGE_ICON
+                dataType: varchar2
+            }
+        )
+
+        column BADGE_STATE (
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: BADGE_STATE
+                dataType: varchar2
+            }
+        )
+
+        column BADGE_VALUE (
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: BADGE_VALUE
+                dataType: varchar2
+            }
+        )
+
+        column DISPLAY_ORDER (
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: DISPLAY_ORDER
+                dataType: number
+            }
+        )
+
+        column ICON (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: ICON
+                dataType: varchar2
+            }
+        )
+
+        column LABEL (
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: LABEL
+                dataType: varchar2
+            }
+        )
+
+        column METRIC_VALUE (
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: METRIC_VALUE
+                dataType: number
+            }
+            appearance {
+                formatMask: 999G999G999G999G999G999G990
+            }
+        )
+
+    )
+
+    region by-specialty (
+        name: Completed Appointments by Specialty
+        type: chart
+        layout {
+            sequence: 40
+            slot: body
+            startNewRow: true
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        chart {
+            type: bar
+        }
+        chartAppearance {
+            orientation: horizontal
+        }
+        legend {
+            show: false
+        }
+
+        series series-1 (
+            name: Completed Appointments by Specialty
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select specialty as label,
+                           count(*)  as value
+                      from ai_appointments_v
+                     where status = 'COMPLETED'
+                     group by specialty
+                    ```
+            }
+            orderBy {
+                type: staticValue
+                orderByClause: VALUE DESC
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+        )
+
+        axis x (
+            name: x
+        )
+
+        axis y (
+            name: y
+        )
+
+    )
+
+    region by-procedure (
+        name: Revenue by Procedure (EGP)
+        type: chart
+        layout {
+            sequence: 50
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        chart {
+            type: bar
+        }
+        chartAppearance {
+            orientation: horizontal
+        }
+        legend {
+            show: false
+        }
+
+        series series-1 (
+            name: Revenue by Procedure (EGP)
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select procedure_name as label,
+                           sum(price)     as value
+                      from ai_appointments_v
+                     where status = 'COMPLETED'
+                     group by procedure_name
+                    ```
+            }
+            orderBy {
+                type: staticValue
+                orderByClause: VALUE DESC
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+        )
+
+        axis x (
+            name: x
+        )
+
+        axis y (
+            name: y
+        )
+
+    )
+
+)

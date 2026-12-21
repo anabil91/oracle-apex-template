@@ -1,0 +1,235 @@
+page 20 (
+    name: Clinic - Search by Meaning
+    alias: SMART-SEARCH
+    title: Search by Meaning
+    pageGroup: @clinic
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: REGION_POSITION_01
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region question (
+        name: Search the clinical notes
+        type: staticContent
+        source {
+            htmlCode: The same words go to both searches. Try "sugar disease", "patient feels sad" or "possible skin cancer".
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P20_SEARCH (
+        type: textField
+        label {
+            label: What are you looking for?
+            alignment: left
+        }
+        settings {
+            subtype: search
+            submitWhenEnterPressed: true
+        }
+        layout {
+            sequence: 10
+            region: @question
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            icon: fa-search
+            width: 60
+        }
+        validation {
+            maxLength: 200
+        }
+    )
+
+    region by-keyword (
+        name: Keyword search (19c)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select reason,
+                       clinical_note,
+                       to_char(visit_date, 'YYYY-MM-DD') as visit_date
+                  from visits
+                 where :P20_SEARCH is not null
+                   and instr(lower(reason || ' ' || clinical_note), lower(:P20_SEARCH)) > 0
+                 order by visits.visit_date desc
+                 fetch first 5 rows only
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+            startNewRow: true
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+            ]
+        }
+        messages {
+            whenNoDataFound: No note contains these words.
+        }
+
+        column REASON (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Reason
+            }
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CLINICAL_NOTE (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Clinical Note
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column VISIT_DATE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Date
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+    )
+
+    region by-meaning (
+        name: Search by meaning (26ai)
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select reason,
+                       clinical_note,
+                       to_char(visit_date, 'YYYY-MM-DD') as visit_date
+                  from visits
+                 where :P20_SEARCH is not null
+                 order by vector_distance(note_embedding, (select clinic_search.embed(:P20_SEARCH) from dual), cosine)
+                 fetch first 5 rows only
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--stretch
+            ]
+        }
+        messages {
+            whenNoDataFound: Type something and press Enter.
+        }
+
+        column REASON (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Reason
+            }
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CLINICAL_NOTE (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Clinical Note
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column VISIT_DATE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Date
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+    )
+
+)

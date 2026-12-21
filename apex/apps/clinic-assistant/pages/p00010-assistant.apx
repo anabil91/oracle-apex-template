@@ -1,0 +1,145 @@
+page 10 (
+    name: Clinic - Assistant
+    alias: ASSISTANT
+    title: Assistant
+    pageGroup: @clinic
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    javaScript {
+        fileUrls: #APP_FILES#js/clinic-assistant.js
+        executeWhenPageLoads: app.clinicAssistant.init();
+    }
+    css {
+        fileUrls: #APP_FILES#css/clinic-assistant.css
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: REGION_POSITION_01
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region chat (
+        name: Assistant
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="ca-chat">
+                  <div id="ca-log" class="ca-log" role="log" aria-live="polite">
+                    <div class="ca-message ca-message--assistant">
+                      <p>Hello! Ask me about appointments, patients, prices or how to prepare for a procedure. I can also book and cancel appointments. You always confirm first.</p>
+                    </div>
+                  </div>
+                  <div class="ca-suggestions" aria-label="Example questions">
+                    <button type="button" class="ca-suggestion">How many appointments does each doctor have this week?</button>
+                    <button type="button" class="ca-suggestion">Which procedure brought in the most revenue last month?</button>
+                    <button type="button" class="ca-suggestion">Find past visits where the heart was racing</button>
+                    <button type="button" class="ca-suggestion">Can a patient eat before an MRI scan?</button>
+                    <button type="button" class="ca-suggestion">Book an ECG for Salma Hassan with Dr. Mona Saleh tomorrow at 11:30</button>
+                  </div>
+                  <div class="ca-composer">
+                    <textarea id="ca-question" rows="2" maxlength="1000" aria-label="Your question" placeholder="Ask about the clinic"></textarea>
+                    <button type="button" id="ca-send" class="t-Button t-Button--hot">Send</button>
+                  </div>
+                  <p class="ca-note">Demo with invented data. Your question goes to Google Gemini. Patient records do not.</p>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P10_CONTEXT (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @chat
+            slot: regionBody
+        }
+    )
+
+    process ask (
+        name: ASK
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                apex_util.prn(p_clob => clinic_assistant.ask(pi_question => apex_application.g_x01, pio_context => :P10_CONTEXT), p_escape => false);
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 10010
+        }
+    )
+
+    process confirm (
+        name: CONFIRM
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                apex_util.prn(p_clob => clinic_assistant.confirm_action(pi_action_id => to_number(apex_application.g_x01)), p_escape => false);
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 10020
+        }
+    )
+
+    process cancel (
+        name: CANCEL
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                apex_util.prn(p_clob => clinic_assistant.cancel_action(pi_action_id => to_number(apex_application.g_x01)), p_escape => false);
+                ```
+        }
+        execution {
+            sequence: 30
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 10030
+        }
+    )
+
+)

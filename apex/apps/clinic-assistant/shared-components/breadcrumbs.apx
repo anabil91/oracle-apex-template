@@ -1,0 +1,69 @@
+breadcrumb breadcrumb (
+    name: Breadcrumb
+
+    entry home (
+        name: Home
+        pageNumber: 1
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+    entry assistant (
+        name: Assistant
+        pageNumber: 10
+        execution {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 10
+            }
+        }
+    )
+
+    entry smart-search (
+        name: Search by Meaning
+        pageNumber: 20
+        execution {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 20
+            }
+        }
+    )
+
+    entry appointments (
+        name: Appointments
+        pageNumber: 30
+        execution {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 30
+            }
+        }
+    )
+
+    entry patients (
+        name: Patients
+        pageNumber: 40
+        execution {
+            sequence: 50
+        }
+        link {
+            target: {
+                page: 40
+            }
+        }
+    )
+
+)

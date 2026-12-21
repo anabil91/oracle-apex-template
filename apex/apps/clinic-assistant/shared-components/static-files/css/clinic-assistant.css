@@ -1,0 +1,160 @@
+/* Clinic assistant page. Colors come from the theme, so it follows any theme style. */
+.ca-chat {
+  display: flex;
+  flex-direction: column;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+}
+
+.ca-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-block-size: 16rem;
+  max-block-size: calc(100dvh - 24rem);
+  overflow-y: auto;
+  padding-block: 0.5rem 1rem;
+}
+
+.ca-message {
+  max-inline-size: 90%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ut-component-border-color);
+  border-radius: 0.75rem;
+  background: var(--ut-component-background-color);
+  overflow-wrap: anywhere;
+}
+
+.ca-message p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.ca-message--user {
+  align-self: flex-end;
+  border-color: transparent;
+  background: var(--ut-palette-primary);
+  color: var(--ut-palette-primary-contrast);
+}
+
+.ca-message--assistant {
+  align-self: flex-start;
+}
+
+.ca-error {
+  color: var(--ut-palette-danger);
+}
+
+.ca-waiting,
+.ca-sources {
+  color: var(--ut-component-text-muted-color);
+}
+
+.ca-sources {
+  margin-block-start: 0.5rem !important;
+  font-size: 0.75rem;
+}
+
+.ca-table-wrap {
+  margin-block-start: 0.75rem;
+  max-block-size: 24rem;
+  overflow: auto;
+}
+
+.ca-table {
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.ca-table th,
+.ca-table td {
+  padding: 0.375rem 0.75rem;
+  border-block-end: 1px solid var(--ut-component-border-color);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+
+.ca-table th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--ut-component-background-color);
+  white-space: nowrap;
+}
+
+.ca-table .ca-number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.ca-details {
+  margin-block-start: 0.75rem;
+  font-size: 0.75rem;
+}
+
+.ca-details summary {
+  cursor: pointer;
+}
+
+.ca-details pre {
+  white-space: pre-wrap;
+}
+
+.ca-confirm dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin-block: 0.75rem;
+}
+
+.ca-confirm dt {
+  color: var(--ut-component-text-muted-color);
+}
+
+.ca-confirm dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ca-confirm-buttons,
+.ca-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ca-suggestions {
+  margin-block: 0.75rem;
+}
+
+.ca-suggestion {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--ut-component-border-color);
+  border-radius: 1rem;
+  background: transparent;
+  color: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.ca-composer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.ca-composer textarea {
+  flex: 1;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--ut-component-border-color);
+  border-radius: 0.5rem;
+  background: var(--ut-component-background-color);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.ca-note {
+  color: var(--ut-component-text-muted-color);
+  font-size: 0.75rem;
+}
