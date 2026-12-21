@@ -129,16 +129,20 @@ app.clinicAssistant = (function ($) {
     var waiting = addMessage("assistant", el("p", "ca-waiting", "Working on it…"));
     send.disabled = true;
 
-    apex.server.process(processName, { x01: value }, { dataType: "json" })
-      .done(function (answer) {
-        // An unhandled database error arrives as { error: "ORA-20110: text" }.
-        render(answer.type ? answer : {
+    apex.server.process(processName, { x01: value }, {
+      dataType: "json",
+      // Replaces APEX's own error banner. The error is shown in the chat, by fail() below.
+      error: function () {}
+    })
+      .done(render)
+      .fail(function (jqXHR, status, message) {
+        // Status "APEX" means the database raised an error: "ORA-20110: text".
+        render({
           type: "error",
-          text: String(answer.error || "Something went wrong.").split("\n")[0].replace(/^ORA-\d+:\s*/, "")
+          text: status === "APEX"
+            ? String(message).split("\n")[0].replace(/^ORA-\d+:\s*/, "")
+            : "The assistant could not be reached. Reload the page and try again."
         });
-      })
-      .fail(function () {
-        render({ type: "error", text: "The assistant could not answer that. Please try again." });
       })
       .always(function () {
         waiting.remove();

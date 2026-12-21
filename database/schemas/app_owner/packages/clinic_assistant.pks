@@ -41,5 +41,10 @@ is
       pi_text in varchar2
    ) return varchar2;
 
+   /** What the user is told when ASK fails. Never the real error, which can hold the API key. */
+   function failure_message(
+      pi_sqlcode in pls_integer
+   ) return varchar2;
+
 end clinic_assistant;
 /

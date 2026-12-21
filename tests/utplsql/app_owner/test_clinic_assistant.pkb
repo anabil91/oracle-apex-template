@@ -257,5 +257,19 @@ is
       ut.expect(clinic_assistant.redact(null)).to_be_null();
    end redact_key;
 
+
+   procedure failure_no_profile
+   is
+   begin
+      ut.expect(clinic_assistant.failure_message(-20046)).to_be_like('Gemini is not connected%');
+   end failure_no_profile;
+
+
+   procedure failure_other
+   is
+   begin
+      ut.expect(clinic_assistant.failure_message(-20400)).to_be_like('The assistant could not answer that%');
+   end failure_other;
+
 end test_clinic_assistant;
 /

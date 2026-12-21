@@ -17,6 +17,12 @@ is
       --%test(refuses a very long question, without calling the AI)
       procedure ask_too_long;
 
+      --%test(says that Gemini is not connected when the profile is missing)
+      procedure failure_no_profile;
+
+      --%test(hides any other error from the user)
+      procedure failure_other;
+
    --%endcontext
 
    --%context(route_plan)

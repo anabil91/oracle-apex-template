@@ -91,7 +91,7 @@ If the model name is no longer offered, pick a current one from <https://ai.goog
 
 ```bash
 sql -name local-26ai-demo @tests/utplsql/install_tests.sql       # then type: exit
-sql -name local-26ai-demo @tests/utplsql/run_tests.sql           # 87 tests, 0 failed
+sql -name local-26ai-demo @tests/utplsql/run_tests.sql           # 89 tests, 0 failed
 ```
 
 The tests never call Gemini. Check that part by hand in the app, <http://localhost:8181/ords/r/demo/clinic-assistant/home>
@@ -110,6 +110,7 @@ select created_on, question, intent, error_message, generated_sql
 
 | Error | Meaning | Fix |
 |---|---|---|
+| `ORA-20046 Profile CLINIC_CHAT does not exist` | Gemini is not connected yet | Step 6 |
 | `ORA-20400 ... API key not valid` | The key is wrong | Step 6 again |
 | `ORA-20401 Authorization failed` | Usually a missing network rule, not a password | Step 2 again |
 | `ORA-20404` | The model name does not exist | Step 6 with another model |

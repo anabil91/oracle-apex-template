@@ -427,6 +427,7 @@ Use null for keys that do not apply.
       l_started timestamp with time zone := systimestamp;
       l_plan    clob;
       l_answer  clob;
+      l_sqlcode pls_integer;
    begin
       g_intent := null;
       g_sql    := null;
@@ -447,9 +448,10 @@ Use null for keys that do not apply.
       return l_answer;
    exception
       when others then
+         l_sqlcode := sqlcode;
          write_log(pi_question, l_started, sqlerrm);
          -- The real error is in AI_REQUEST_LOG. Users never see it: it can hold the API key.
-         raise_application_error(-20110, 'The assistant could not answer that. Please try again or rephrase it.');
+         raise_application_error(-20110, failure_message(l_sqlcode));
    end ask;
 
 
@@ -520,6 +522,19 @@ Use null for keys that do not apply.
       end if;
       return message_json('text', 'Nothing was changed.');
    end cancel_action;
+
+
+   function failure_message(
+      pi_sqlcode in pls_integer
+   ) return varchar2
+   is
+      c_no_profile constant pls_integer := -20046;   -- raised by DBMS_CLOUD_AI
+   begin
+      return case pi_sqlcode
+                when c_no_profile then 'Gemini is not connected yet. Run scripts/setup/create_ai_profiles.sql, then ask again.'
+                else 'The assistant could not answer that. Please try again or rephrase it.'
+             end;
+   end failure_message;
 
 end clinic_assistant;
 /
