@@ -5,7 +5,7 @@
 whenever sqlerror exit failure rollback
 set verify off feedback off serveroutput on
 accept api_key char prompt 'Gemini API key: ' hide
-accept ai_model char default 'gemini-3.5-flash' prompt 'Model [gemini-3.5-flash]: '
+accept ai_model char default 'gemini-3.5-flash-lite' prompt 'Model [gemini-3.5-flash-lite]: '
 
 declare
    l_attributes json_object_t := json_object_t();

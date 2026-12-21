@@ -57,7 +57,7 @@ page 10 (
                   <div class="ca-suggestions" aria-label="Example questions">
                     <button type="button" class="ca-suggestion">How many appointments does each doctor have this week?</button>
                     <button type="button" class="ca-suggestion">Which procedure brought in the most revenue last month?</button>
-                    <button type="button" class="ca-suggestion">Find past visits where the heart was racing</button>
+                    <button type="button" class="ca-suggestion">Find past visits with a rapid heartbeat</button>
                     <button type="button" class="ca-suggestion">Can a patient eat before an MRI scan?</button>
                     <button type="button" class="ca-suggestion">Book an ECG for Salma Hassan with Dr. Mona Saleh tomorrow at 11:30</button>
                   </div>

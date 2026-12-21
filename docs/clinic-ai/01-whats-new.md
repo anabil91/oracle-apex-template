@@ -34,7 +34,7 @@ begin
    dbms_cloud_ai.create_profile('CLINIC_DATA', '{
       "provider": "google",
       "credential_name": "CLINIC_GEMINI_CRED",
-      "model": "gemini-3.5-flash",
+      "model": "gemini-3.5-flash-lite",
       "object_list": [{"owner": "DEMO", "name": "AI_APPOINTMENTS_V"}],
       "enforce_object_list": true,
       "comments": true

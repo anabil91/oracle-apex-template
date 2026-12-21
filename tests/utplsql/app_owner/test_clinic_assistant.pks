@@ -23,6 +23,12 @@ is
       --%test(hides any other error from the user)
       procedure failure_other;
 
+      --%test(recognises an apology that came instead of a query)
+      procedure apology_is_recognised;
+
+      --%test(does not mistake a query for an apology)
+      procedure query_is_no_apology;
+
    --%endcontext
 
    --%context(route_plan)

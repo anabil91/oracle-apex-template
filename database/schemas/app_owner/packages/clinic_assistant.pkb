@@ -157,6 +157,9 @@ Use null for keys that do not apply.
    begin
       g_sql := generated_sql(pi_request);
       begin
+         if is_apology(g_sql) then
+            raise_application_error(-20111, 'Gemini returned no valid query');
+         end if;
          return table_json(c_intro, ai_sql_guard.run_query(g_sql), g_sql);
       exception
          when ai_sql_guard.e_unsafe_sql then
@@ -168,6 +171,9 @@ Use null for keys that do not apply.
 
       -- One more try, telling the AI what Oracle said. If this fails too, the error goes to ask.
       g_sql := generated_sql(pi_request || ' (An earlier query failed with ' || substr(l_problem, 1, 200) || '. Avoid that error.)');
+      if is_apology(g_sql) then
+         return message_json('text', 'I cannot answer that from the clinic data I am allowed to see.');
+      end if;
       return table_json(c_intro, ai_sql_guard.run_query(g_sql), g_sql);
    end answer_data_question;
 
@@ -535,6 +541,15 @@ Use null for keys that do not apply.
                 else 'The assistant could not answer that. Please try again or rephrase it.'
              end;
    end failure_message;
+
+
+   function is_apology(
+      pi_text in clob
+   ) return boolean
+   is
+   begin
+      return regexp_like(pi_text, '^\s*Sorry\W', 'i');
+   end is_apology;
 
 end clinic_assistant;
 /

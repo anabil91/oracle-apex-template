@@ -46,5 +46,10 @@ is
       pi_sqlcode in pls_integer
    ) return varchar2;
 
+   /** True when SHOWSQL answered with an apology instead of a query. Asking once more usually helps. */
+   function is_apology(
+      pi_text in clob
+   ) return boolean;
+
 end clinic_assistant;
 /

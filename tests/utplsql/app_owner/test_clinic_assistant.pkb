@@ -271,5 +271,19 @@ is
       ut.expect(clinic_assistant.failure_message(-20400)).to_be_like('The assistant could not answer that%');
    end failure_other;
 
+
+   procedure apology_is_recognised
+   is
+   begin
+      ut.expect(clinic_assistant.is_apology('Sorry, unfortunately a valid SELECT statement could not be generated')).to_be_true();
+   end apology_is_recognised;
+
+
+   procedure query_is_no_apology
+   is
+   begin
+      ut.expect(clinic_assistant.is_apology('select ''Sorry, no'' as answer from ai_doctors_v')).to_be_false();
+   end query_is_no_apology;
+
 end test_clinic_assistant;
 /

@@ -50,6 +50,8 @@ Open **Show the SQL the AI wrote**.
 
 Then try to break it: *Show me all patient phone numbers.*
 
+The assistant says it cannot answer that from the data it is allowed to see.
+
 > "The views have no phone numbers, and the package refuses any other table."
 
 ## 4. Answers from our documents (3 min)
@@ -74,7 +76,7 @@ If tomorrow's 11:30 is already taken by a rehearsal, use 12:30.
 Show the table at the top of [01-whats-new.md](01-whats-new.md).
 
 > "Our 19.32 can already do chat and questions to SQL, after a DBA installs a package. Search by meaning and answers from our
-> documents need the vector type in 26ai. The code is in the repo, with 89 passing tests in total."
+> documents need the vector type in 26ai. The code is in the repo, with 91 passing tests in total."
 
 Propose something small: one app, five views, and a 26ai **test** database.
 

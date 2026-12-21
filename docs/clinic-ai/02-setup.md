@@ -91,7 +91,7 @@ If the model name is no longer offered, pick a current one from <https://ai.goog
 
 ```bash
 sql -name local-26ai-demo @tests/utplsql/install_tests.sql       # then type: exit
-sql -name local-26ai-demo @tests/utplsql/run_tests.sql           # 89 tests, 0 failed
+sql -name local-26ai-demo @tests/utplsql/run_tests.sql           # 91 tests, 0 failed
 ```
 
 The tests never call Gemini. Check that part by hand in the app, <http://localhost:8181/ords/r/demo/clinic-assistant/home>
